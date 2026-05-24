@@ -1,0 +1,57 @@
+{
+  "name": "sunoctl",
+  "version": "0.1.0",
+  "description": "A safety-first CLI for user-directed bulk actions in an authenticated Suno Chrome session.",
+  "type": "module",
+  "bin": {
+    "sunoctl": "./dist/src/cli/index.js"
+  },
+  "files": [
+    "dist/src",
+    "README.md",
+    "LICENSE",
+    "docs"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vivalibre-src/sunoctl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vivalibre-src/sunoctl/issues"
+  },
+  "homepage": "https://github.com/vivalibre-src/sunoctl#readme",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:automation": "playwright test",
+    "prepack": "npm run build",
+    "ci": "npm run lint && npm run test && npm run test:automation && npm run build"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "playwright-core": "^1.45.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  },
+  "keywords": [
+    "suno",
+    "cli",
+    "automation",
+    "unofficial",
+    "user-session",
+    "chrome-devtools-protocol",
+    "bulk-actions",
+    "macos",
+    "linux"
+  ],
+  "license": "AGPL-3.0-or-later"
+}

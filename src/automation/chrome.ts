@@ -3,7 +3,7 @@ import { access } from "node:fs/promises";
 import { constants } from "node:fs";
 import { homedir } from "node:os";
 import { promisify } from "node:util";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type Page } from "playwright-core";
 import { UserFacingError } from "../errors/user-facing-errors.js";
 
 export const DEFAULT_CDP_URL = "http://127.0.0.1:9222";
@@ -29,16 +29,24 @@ export async function connectToChrome(cdpUrl = DEFAULT_CDP_URL): Promise<Browser
 
 export async function findSunoPage(browser: Browser): Promise<Page> {
   const pages = browser.contexts().flatMap((context) => context.pages());
-  const sunoPage = pages.find((page) => page.url().includes("suno.com"));
+  const sunoPage = pages.find((page) => isSunoUrl(page.url()));
   if (sunoPage) {
     return sunoPage;
   }
 
-  const firstPage = pages[0];
-  if (!firstPage) {
-    throw new UserFacingError("No Chrome pages are available.", "Open Suno in the debug-enabled Chrome window.");
+  throw new UserFacingError(
+    "No Suno page is open in the debug-enabled Chrome session.",
+    "Open https://suno.com in the debug-enabled Chrome window and sign in before running sunoctl."
+  );
+}
+
+export function isSunoUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.hostname === "suno.com" || url.hostname.endsWith(".suno.com");
+  } catch {
+    return false;
   }
-  return firstPage;
 }
 
 export async function launchChromeWithRemoteDebugging(cdpUrl = DEFAULT_CDP_URL, launchUrl?: string): Promise<void> {
@@ -64,9 +72,14 @@ export async function runDoctor(cdpUrl = DEFAULT_CDP_URL): Promise<DoctorCheck[]
   const checks: DoctorCheck[] = [];
 
   checks.push({
-    name: "macOS",
-    ok: process.platform === "darwin",
-    message: process.platform === "darwin" ? "running on macOS" : `unsupported platform: ${process.platform}`
+    name: "Platform",
+    ok: process.platform === "darwin" || process.platform === "linux",
+    message:
+      process.platform === "darwin"
+        ? "running on macOS"
+        : process.platform === "linux"
+          ? "running on Linux; start Chrome or Chromium manually with remote debugging"
+          : `unsupported platform: ${process.platform}`
   });
 
   const majorVersion = Number(process.versions.node.split(".")[0]);
@@ -76,11 +89,19 @@ export async function runDoctor(cdpUrl = DEFAULT_CDP_URL): Promise<DoctorCheck[]
     message: `Node ${process.versions.node}`
   });
 
-  try {
-    await access(CHROME_APP_PATH, constants.R_OK);
-    checks.push({ name: "Google Chrome", ok: true, message: CHROME_APP_PATH });
-  } catch {
-    checks.push({ name: "Google Chrome", ok: false, message: "not found in /Applications" });
+  if (process.platform === "darwin") {
+    try {
+      await access(CHROME_APP_PATH, constants.R_OK);
+      checks.push({ name: "Chrome auto-start", ok: true, message: CHROME_APP_PATH });
+    } catch {
+      checks.push({ name: "Chrome auto-start", ok: false, message: "Google Chrome not found in /Applications" });
+    }
+  } else {
+    checks.push({
+      name: "Chrome auto-start",
+      ok: true,
+      message: "not available on this platform; use manual Chrome or Chromium startup"
+    });
   }
 
   checks.push(await checkChromeCdp(cdpUrl));

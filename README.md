@@ -1,19 +1,19 @@
 # sunoctl
 
-`sunoctl` is a macOS CLI for safely performing bulk actions against an already-authenticated Suno session in Google Chrome. It automates the visible Suno web app through Chrome DevTools Protocol and does not use or claim an official Suno API.
+`sunoctl` is an unofficial CLI for safely performing user-directed bulk actions against an already-authenticated Suno session in Google Chrome or Chromium. It automates the visible Suno web app through Chrome DevTools Protocol and does not use or claim an official Suno API. It is not affiliated with or endorsed by Suno.
 
 `sunoctl trash --unpublished` plans and moves confidently detected unpublished songs to Suno Trash after confirmation. The older `sunoctl clean non-published` command remains available for dry-run-first cleanup. Neither command performs permanent deletion.
 
 ## Requirements
 
-- macOS
+- macOS, or Linux with a manually started Chrome/Chromium CDP session
 - Node.js 22 LTS or newer
-- Google Chrome
+- Google Chrome or Chromium
 - A Chrome profile where you are already signed in to Suno
 
 ## Chrome Setup
 
-Launch a dedicated Chrome profile with remote debugging enabled:
+On macOS, launch a dedicated Chrome profile with remote debugging enabled:
 
 ```bash
 open -na "Google Chrome" --args \
@@ -26,6 +26,16 @@ Open Suno in that Chrome window and sign in. Keep the window visible while `suno
 If Chrome DevTools is not reachable, `sunoctl doctor` can offer to start this Chrome profile for you. Press Enter or `Y` to allow it, or `N` to leave Chrome unchanged.
 
 If Chrome DevTools is not reachable during `trash --unpublished` or `clean non-published`, `sunoctl` can offer to start this Chrome profile and open Suno for you. Complete any Suno sign-in or browser prompts in Chrome, then return to the terminal and press Enter to continue.
+
+On Linux, automatic browser startup is not supported. Start Chrome or Chromium yourself with a remote debugging port, then open Suno and sign in:
+
+```bash
+google-chrome \
+  --remote-debugging-port=9222 \
+  --user-data-dir="$HOME/.sunoctl/chrome-profile"
+```
+
+If your distribution installs Chromium instead, replace `google-chrome` with the appropriate executable, such as `chromium` or `chromium-browser`.
 
 ## Usage
 
@@ -89,6 +99,7 @@ sunoctl clean non-published --execute --json --log-file ./sunoctl.log
 ```bash
 npm install
 npm run ci
+npm link
 ```
 
 Tests use fixture pages and do not require a live Suno account.

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Suno Fixture Library</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+      }
+      main {
+        min-height: 220vh;
+      }
+      article {
+        border: 1px solid #ddd;
+        margin-bottom: 0.75rem;
+        padding: 1rem;
+      }
+      [hidden] {
+        display: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <article data-testid="song-row" data-sunoctl-id="published-1">
+        <h2 data-testid="song-title">Published Track</h2>
+        <span data-testid="published-badge">Published</span>
+        <span data-testid="song-date">May 2, 2026</span>
+        <button data-testid="song-menu">More</button>
+      </article>
+
+      <article data-testid="song-row" data-sunoctl-id="private-1">
+        <h2 data-testid="song-title">Private Track</h2>
+        <span data-testid="private-badge">Private</span>
+        <span data-testid="song-date">May 1, 2026</span>
+        <button data-testid="song-menu" onclick="openMenu(this)">More</button>
+      </article>
+
+      <article data-testid="song-row" data-sunoctl-id="draft-1">
+        <h2 data-testid="song-title">Draft Track</h2>
+        <span data-testid="draft-badge">Draft</span>
+        <span data-testid="song-date">2 days ago</span>
+        <button data-testid="song-menu" onclick="openMenu(this)">More</button>
+      </article>
+
+      <article data-testid="song-row" data-sunoctl-id="unknown-1">
+        <h2 data-testid="song-title">Mystery Track</h2>
+        <span data-testid="song-status">Queued</span>
+        <span data-testid="song-date">May 3, 2026</span>
+        <button data-testid="song-menu">More</button>
+      </article>
+
+      <article data-testid="song-row" data-sunoctl-id="no-status-1">
+        <h2 data-testid="song-title">No Status Track</h2>
+        <span data-testid="song-date">May 4, 2026</span>
+        <button data-testid="song-menu">More</button>
+      </article>
+
+      <article data-testid="song-row" data-sunoctl-id="undated-1">
+        <h2 data-testid="song-title">Undated Private Track</h2>
+        <span data-testid="private-badge">Private</span>
+        <button data-testid="song-menu">More</button>
+      </article>
+    </main>
+
+    <div id="menu" hidden>
+      <button data-testid="trash-song" onclick="trashSelected()">Move to Trash</button>
+    </div>
+
+    <script>
+      let selectedRow;
+      let lazyLoaded = false;
+
+      function openMenu(button) {
+        selectedRow = button.closest("[data-testid='song-row']");
+        document.querySelector("#menu").hidden = false;
+      }
+
+      function trashSelected() {
+        selectedRow.setAttribute("data-sunoctl-trashed", "true");
+        selectedRow.innerHTML += "<span data-testid='trashed'>Trashed</span>";
+        document.querySelector("#menu").hidden = true;
+      }
+
+      window.addEventListener("scroll", () => {
+        if (lazyLoaded || window.scrollY < 200) {
+          return;
+        }
+        lazyLoaded = true;
+        document.querySelector("main").insertAdjacentHTML(
+          "beforeend",
+          `
+            <article data-testid="song-row" data-sunoctl-id="lazy-1">
+              <h2 data-testid="song-title">Lazy Unpublished Track</h2>
+              <span data-testid="unpublished-badge">Unpublished</span>
+              <span data-testid="song-date">April 1, 2026</span>
+              <button data-testid="song-menu" onclick="openMenu(this)">More</button>
+            </article>
+          `
+        );
+      });
+    </script>
+  </body>
+</html>
